@@ -1,0 +1,64 @@
+<!doctype html>
+
+
+// input handlers
+function setDir(nx, ny){
+// prevent reversing
+if(nx === -dir.x && ny === -dir.y) return;
+dir = {x:nx,y:ny};
+}
+
+
+document.addEventListener('keydown', e => {
+const k = e.key.toLowerCase();
+if(k==='arrowup' || k==='w') setDir(0,-1);
+if(k==='arrowdown' || k==='s') setDir(0,1);
+if(k==='arrowleft' || k==='a') setDir(-1,0);
+if(k==='arrowright' || k==='d') setDir(1,0);
+if(k===' '){ paused = !paused }
+});
+
+
+// touch buttons
+upBtn.addEventListener('click', ()=> setDir(0,-1));
+downBtn.addEventListener('click', ()=> setDir(0,1));
+leftBtn.addEventListener('click', ()=> setDir(-1,0));
+rightBtn.addEventListener('click', ()=> setDir(1,0));
+
+
+// swipe detection on canvas
+let startTouch = null;
+canvas.addEventListener('touchstart', e=>{ const t=e.touches[0]; startTouch={x:t.clientX,y:t.clientY,time:Date.now()}; canvas.focus(); });
+canvas.addEventListener('touchend', e=>{
+if(!startTouch) return; const t = (e.changedTouches&&e.changedTouches[0])||startTouch;
+const dx = t.clientX - startTouch.x; const dy = t.clientY - startTouch.y;
+if(Math.hypot(dx,dy) < 20) return; // tap
+if(Math.abs(dx) > Math.abs(dy)) setDir(dx>0?1:-1,0); else setDir(0, dy>0?1:-1);
+startTouch = null;
+});
+
+
+// mouse drag for desktop
+let md = null;
+canvas.addEventListener('mousedown', e=>{ md={x:e.clientX,y:e.clientY}; canvas.focus(); });
+canvas.addEventListener('mouseup', e=>{ if(!md) return; const dx = e.clientX-md.x, dy=e.clientY-md.y; if(Math.hypot(dx,dy) < 10) return; if(Math.abs(dx)>Math.abs(dy)) setDir(dx>0?1:-1,0); else setDir(0,dy>0?1:-1); md=null; });
+
+
+// buttons
+startBtn.addEventListener('click', ()=> start());
+pauseBtn.addEventListener('click', ()=> { pause(); pauseBtn.textContent = paused? 'Retomar' : 'Pausar' });
+restartBtn.addEventListener('click', ()=> { reset(); start(); });
+
+
+// init
+reset();
+
+
+// focus canvas for keyboard
+canvas.addEventListener('click', ()=> canvas.focus());
+
+
+})();
+</script>
+</body>
+</html>
